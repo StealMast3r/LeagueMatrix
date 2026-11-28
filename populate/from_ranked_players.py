@@ -1,4 +1,7 @@
 # python -m populate.from_ranked_players
+from dotenv import load_dotenv
+load_dotenv()
+
 import random
 
 from datetime import datetime

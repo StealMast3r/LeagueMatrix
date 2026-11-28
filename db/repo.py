@@ -37,7 +37,7 @@ class SummonerRepo:
 class MatchRepo:
 
     def __init__(self, conn):
-            self.conn = conn
+        self.conn = conn
 
     def match_exists(self, match_id):
         match_dict = {"match_id": match_id}
@@ -59,12 +59,9 @@ class MatchRepo:
             raise
 
     def get_match_by_id(self, match_id):
-        try:
-            with self.conn.cursor() as cur:
-                cur.execute(load_query("get_match_by_id"), {"match_id": match_id})
-                return cur.fetchone()
-        except Exception:
-            raise
+        with self.conn.cursor() as cur:
+            cur.execute(load_query("get_match_by_id"), {"match_id": match_id})
+            return cur.fetchone()
 
     def get_participants_by_match_id(self, match_id):
         with self.conn.cursor() as cur:
@@ -100,7 +97,7 @@ class MatchRepo:
                 cur.execute(query, tuple(match_ids))
                 return cur.fetchall()
         except Exception as e:
-            raise ValueError(f"Failed to retrieve matches: {e}") from e
+            raise ValueError(f"Failed to retrieve teams: {e}") from e
 
     def get_subteams(self, match_ids: list) -> list:
         if not match_ids:
@@ -113,7 +110,7 @@ class MatchRepo:
                 cur.execute(query, tuple(match_ids))
                 return cur.fetchall()
         except Exception as e:
-            raise ValueError(f"Failed to retrieve matches: {e}") from e
+            raise ValueError(f"Failed to retrieve subteams: {e}") from e
 
     def get_all_participants(self, match_ids: list) -> list:
         if not match_ids:
@@ -126,7 +123,7 @@ class MatchRepo:
                 cur.execute(query, tuple(match_ids))
                 return cur.fetchall()
         except Exception as e:
-            raise ValueError(f"Failed to retrieve matches: {e}") from e
+            raise ValueError(f"Failed to retrieve participants: {e}") from e
 
 class TimelineRepo:
 
@@ -188,7 +185,7 @@ class TimelineRepo:
                 cur.execute(query, tuple(match_ids))
                 return cur.fetchall()
         except Exception as e:
-            raise ValueError(f"Failed to retrieve matches: {e}") from e
+            raise ValueError(f"Failed to retrieve timelines: {e}") from e
 
     def get_all_timeline_frames(self, match_ids: list) -> list:
             if not match_ids:
@@ -201,7 +198,7 @@ class TimelineRepo:
                     cur.execute(query, tuple(match_ids))
                     return cur.fetchall()
             except Exception as e:
-                raise ValueError(f"Failed to retrieve matches: {e}") from e
+                raise ValueError(f"Failed to retrieve timeline frames: {e}") from e
 
     def get_all_participant_frames(self, match_ids: list) -> list:
             if not match_ids:
@@ -214,7 +211,7 @@ class TimelineRepo:
                     cur.execute(query, tuple(match_ids))
                     return cur.fetchall()
             except Exception as e:
-                raise ValueError(f"Failed to retrieve matches: {e}") from e
+                raise ValueError(f"Failed to retrieve participant frames: {e}") from e
 
     def get_all_timeline_events(self, match_ids: list) -> list:
             if not match_ids:
@@ -227,7 +224,7 @@ class TimelineRepo:
                     cur.execute(query, tuple(match_ids))
                     return cur.fetchall()
             except Exception as e:
-                raise ValueError(f"Failed to retrieve matches: {e}") from e
+                raise ValueError(f"Failed to retrieve timeline events: {e}") from e
 
 class RankedRepo:
 
@@ -258,12 +255,9 @@ class RankedRepo:
             "region": region,
             "queue_type": queue_type
         }
-        try:
-            with self.conn.cursor() as cur:
-                cur.execute(load_query("get_latest_rank_by_queue"), search_dict)
-                return cur.fetchone()
-        except Exception:
-            raise
+        with self.conn.cursor() as cur:
+            cur.execute(load_query("get_latest_rank_by_queue"), search_dict)
+            return cur.fetchone()
 
 class MasteryRepo:
 
