@@ -366,3 +366,8 @@ CREATE TABLE champion_mastery (
         ON DELETE CASCADE
 
 );
+
+CREATE TABLE match_backlog (
+    match_id    VARCHAR(20) NOT NULL,
+    PRIMARY KEY (match_id)
+);

@@ -86,15 +86,22 @@ class RankedLadderPopulator:
                 puuid = player["puuid"]
                 summoner_data = league_services.register_summoner(random_server, puuid=puuid)
                 league_services.capture_summoner_ranks(f"{summoner_data["summoner_name"]}#{summoner_data["tag_line"]}", random_server)
-                matchlist = league_services.fetch_recent_match_ids(random_server, puuid, count=count) or []
+                matchlist = league_services.fetch_recent_match_ids(random_server, puuid, count=100) or []
             except Exception as e:
                 print("Player Failed: ", e)
                 continue
 
-            for match_id in matchlist:
+            x = 0
+            for match_id in matchlist.copy():
+                if x == _MATCHES_PER_PLAYER:
+                    break
                 try:
                     league_services.store_match(match_id)
                 except Exception as e:
-                    print(f"Match {match_id} failed:", e)
+                    print(f"Match {match_id} failed:", e, x)
+                x = x + 1
+                matchlist.remove(match_id)
+
+            # dump matches not stored
 
 RankedLadderPopulator(3000)

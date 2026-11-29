@@ -280,3 +280,20 @@ class MasteryRepo:
                 return cur.fetchall()
         except Exception as e:
             raise ValueError(e)
+
+class MatchBacklogRepo:
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def insert_match_id(self, match_id: str) -> list[str]:
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(load_query("insert_match_id_backlog"), {"match_id": match_id})
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+
+    def get_match_ids(self, ammount: int) -> list[str]:
+        pass
