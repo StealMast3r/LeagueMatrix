@@ -10,7 +10,7 @@ from datetime import datetime
 from services import league_services
 from riot.dev_api_client import RiotApiClient
 
-_QUEUES_WEIGHTED   = {"RANKED_SOLO_5x5": 90, "RANKED_FLEX_SR": 10}
+_QUEUES_WEIGHTED   = {"RANKED_SOLO_5x5": 80, "RANKED_FLEX_SR": 20}
 
 _APEX_LEAGUES      = frozenset({"challengerleagues", "grandmasterleagues", "masterleagues"})
 _RANKED_LEAGUES    = frozenset({"IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND"})
@@ -20,7 +20,8 @@ _DIVISIONS         = frozenset({"I", "II", "III", "IV"})
 _SERVERS           = frozenset({"kr", "na1", "euw1", "br1", "eun1"})
 
 _PLAYERS_PER_DISCOVERY = 2
-_MATCHES_PER_PLAYER = 15
+_MATCHES_PER_PLAYER = 20
+_MAX_PAGE = 100
 
 class RankedLadderPopulator:
 
@@ -53,7 +54,7 @@ class RankedLadderPopulator:
                     players_discovered = self.apex_populator(random_server, random_queue, random_league)
                 else:
                     random_division = random.choice(list(_DIVISIONS))
-                    random_page = random.randint(1, 15)
+                    random_page = random.randint(1, _MAX_PAGE)
                     print(
                         f"[{attempt + 1}/{discoveries}]",
                         datetime.now().strftime("%d/%m/%Y, %H:%M:%S"),
@@ -114,6 +115,5 @@ class RankedLadderPopulator:
                         x
                     )
                 x = x + 1
-
 
 RankedLadderPopulator(3000)
