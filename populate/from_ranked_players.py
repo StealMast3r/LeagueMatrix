@@ -3,10 +3,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import random
+import os
 
 from datetime import datetime
 
 from services import league_services
+from riot.dev_api_client import RiotApiClient
 
 _QUEUES_WEIGHTED   = {"RANKED_SOLO_5x5": 90, "RANKED_FLEX_SR": 10}
 
@@ -18,7 +20,7 @@ _DIVISIONS         = frozenset({"I", "II", "III", "IV"})
 _SERVERS           = frozenset({"kr", "na1", "euw1", "br1", "eun1"})
 
 _PLAYERS_PER_DISCOVERY = 2
-_MATCHES_PER_PLAYER = 2
+_MATCHES_PER_PLAYER = 15
 
 class RankedLadderPopulator:
 
@@ -26,6 +28,10 @@ class RankedLadderPopulator:
         self.discoveries = discoveries
         attempt = 0
         players_discovered = []
+        dev_keys = ["RIOT_API_KEY_DEV", "RIOT_API_KEY_DEV_A", "RIOT_API_KEY_DEV_B"]
+        self.keys = []
+        for key_name in dev_keys:
+            self.keys.append(os.environ.get(key_name))
 
         while attempt < discoveries:
 
@@ -81,6 +87,8 @@ class RankedLadderPopulator:
         return league_services.fetch_ranked_league_entries(random_server, random_queue, random_division, random_league, random_page)
 
     def dump_random_matches(self, random_server, random_players: list, count: int):
+        client = RiotApiClient(self.keys, random_server)
+
         for player in random_players:
             try:
                 puuid = player["puuid"]
@@ -92,16 +100,20 @@ class RankedLadderPopulator:
                 continue
 
             x = 0
-            for match_id in matchlist.copy():
+            for match_id in matchlist:
                 if x == _MATCHES_PER_PLAYER:
                     break
                 try:
-                    league_services.store_match(match_id)
+                    match_data = client.get_match(match_id)
+                    league_services.store_match_data(match_data)
                 except Exception as e:
-                    print(f"Match {match_id} failed:", e, x)
+                    print(
+                        datetime.now().strftime("%d/%m/%Y, %H:%M:%S"),
+                        f"Match {match_id} failed:", 
+                        e, 
+                        x
+                    )
                 x = x + 1
-                matchlist.remove(match_id)
 
-            # dump matches not stored
 
 RankedLadderPopulator(3000)

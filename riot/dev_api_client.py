@@ -77,10 +77,11 @@ def split_riot_id(riot_id: str):
 
 class RiotApiClient:
 
-    # basic_sleep = 1.2 / len(api_keys)
-    def __init__(self, api_key: str | None = None, region: str = "na1") -> None:
-        resolved_api_key = api_key or os.environ.get("RIOT_API_KEY")
-        if not resolved_api_key:
+    def __init__(self, api_keys: list, region: str = "na1") -> None:
+        
+        resolved_api_keys = api_keys
+        
+        if not resolved_api_keys:
             raise ValueError("No Riot API key found. Set the RIOT_API_KEY environment variable or pass api_key= explicitly.")
         
         region = region.lower()
@@ -92,7 +93,8 @@ class RiotApiClient:
         if not platform_url or not regional_url:
             raise ValueError(f"Invalid region '{region}'. Valid regions: {sorted(_REGION_TO_PLATFORM)}")
         
-        self.api_key      = resolved_api_key
+        self.api_keys     = resolved_api_keys
+        self._key_index   = 0
         self.region       = region
         self.platform_url = platform_url
         self.regional_url = regional_url
@@ -100,7 +102,7 @@ class RiotApiClient:
 
         self._ddragon_version: str | None = None
         self._ddragon_version_fetched_at: float = 0.0
-        self._basic_sleep = 1.2
+        self._basic_sleep = 1.2/len(self.api_keys)
 
     def _is_static_url(self, url: str) -> bool:
         return url.startswith((DDRAGON_URL, STATIC_URL))
@@ -115,13 +117,13 @@ class RiotApiClient:
         if is_static:
             headers = {}
         else:
-            headers = {"X-Riot-Token": self.api_key}
+            headers = {"X-Riot-Token": self._get_next_api_key()}
 
         for attempt in range(1, retries + 1):
             try:
                 response = requests.get(url, headers=headers, timeout=10)
                 if not is_static:
-                    time.sleep(1.2)
+                    time.sleep(self._basic_sleep)
             except requests.RequestException as exc:
                 if attempt == retries:
                     raise Exception(f"Requests error. Reach retries limit ({retries})")
@@ -156,6 +158,11 @@ class RiotApiClient:
             raise Exception("No Response")
 
         raise Exception("Exhausted retries")
+
+    def _get_next_api_key(self):
+        key = self.api_keys[self._key_index]
+        self._key_index = (self._key_index + 1) % len(self.api_keys)
+        return key
 
     # -------------------------------
     # Internal: DDragon version cache

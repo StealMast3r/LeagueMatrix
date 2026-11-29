@@ -72,6 +72,22 @@ def get_stored_summoner(server: str, summoner_name: str) -> dict | None:
 # MATCH SERVICES
 # ============================================================
 
+def store_match_data(match_data: dict) -> bool:
+    
+    match = build_match_row(match_data)
+    teams = build_team_rows(match_data)
+    participants = build_participant_rows(match_data)
+    
+    if is_arena_queue(match_data["info"]["queueId"]):
+        subteams = build_subteam_rows(match_data)
+    else:
+        subteams = []
+    
+    with get_connection() as conn:
+        MatchRepo(conn).insert(match, teams, participants, subteams)
+    
+    return True
+
 def store_match(match_id: str) -> bool:
 
     with get_connection() as conn:
